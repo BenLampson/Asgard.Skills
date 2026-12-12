@@ -1,6 +1,6 @@
 ---
 name: asgard-dotnet-11-csharp-15
-description: "编写、修改或审查 Asgard C# 代码的编码规则权威：Asgard 8.x 的 .NET 11/C# 15、文件规范、中文注释、DI 和乐观锁更新。API 与项目结构另用专项 skill。"
+description: "编写、修改或审查 Asgard C# 代码及升级 NuGet 依赖时使用。涵盖 Asgard 8.x 的 .NET 11/C# 15、集中包管理、文件规范、中文注释、DI 和乐观锁。API 与项目结构另用专项 skill。"
 ---
 
 # Asgard .NET 11 / C# 15 编码规范
@@ -8,6 +8,8 @@ description: "编写、修改或审查 Asgard C# 代码的编码规则权威：A
 ## 作用
 
 Asgard 8.x 的运行库、starter、插件和测试统一使用 `net11.0` / C# 15；构建使用仓库 `global.json` 锁定的 .NET 11 SDK。旧应用见 [迁移到 Asgard 8.x](../asgard-host-features/references/openapi-scalar.md#迁移到-asgard-8x)。
+
+升级到 Asgard 8.2.2、配置 `Directory.Packages.props` 或排查 NuGet 版本降级时，先读 [包引用与版本核对](references/nuget.md)。测试项目的 xUnit v3 配置见 [测试项目示例](references/testing.md#test-project-setup)。
 
 **重要**：
 
