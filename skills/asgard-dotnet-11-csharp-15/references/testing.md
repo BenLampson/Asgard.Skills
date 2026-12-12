@@ -172,14 +172,14 @@ public class DatabaseTests : IClassFixture<WebApplicationFactory<Program>>, IAsy
         });
     }
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _scope = _factory.Services.CreateAsyncScope();
         _db = _scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await _db.Database.EnsureCreatedAsync();
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _db.Database.EnsureDeletedAsync();
         await _scope.DisposeAsync();
@@ -204,7 +204,6 @@ public class DatabaseTests : IClassFixture<WebApplicationFactory<Program>>, IAsy
         result!.Email.Should().Be("test@example.com");
     }
 }
-}
 ```
 
 ## Testing Endpoint Filters
@@ -227,23 +226,47 @@ public async Task ValidationFilter_InvalidRequest_Returns422()
 
 ## Test Project Setup
 
+Asgard 8.2.2 在 `global.json` 选择 `Microsoft.Testing.Platform`。测试框架的包名仍为 `xunit.v3`，对应的 NuGet 版本是 4.0.4。实现 `IAsyncLifetime` 时，`InitializeAsync` 和 `DisposeAsync` 都返回 `ValueTask`。
+
+集中管理版本时，在 `Directory.Packages.props` 中合并以下测试依赖。已存在的条目直接调整版本，避免重复声明。
+
+```xml
+<ItemGroup>
+  <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
+  <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+  <PackageVersion Include="FluentAssertions" Version="8.11.0" />
+  <PackageVersion Include="xunit.v3" Version="4.0.4" />
+  <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+  <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+</ItemGroup>
+```
+
+下面的测试项目引用待测 API。根据目录结构调整 `ProjectReference` 路径。只有采用上文 EF Core 内存数据库示例时，才需另加与项目匹配的 `Microsoft.EntityFrameworkCore.InMemory`。验证 Asgard 的 FreeSql 查询、租户过滤或事务时使用对应数据库提供程序。
+
+插件的 `Asgard.Analyzers` 可能通过项目引用传入 starter 和测试项目。遇到 ASG0001 时，把命名空间导入移到 `GlobalUsings.cs` 并使用 `global using`。遇到 ASG0008 时，显式丢弃断言链的返回值，例如 `_ = result.Should().BeTrue();`。
+
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.0" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
-    <PackageReference Include="FluentAssertions" Version="7.0.0" />
-    <PackageReference Include="Moq" Version="4.20.0" />
-    <PackageReference Include="xunit.v3" Version="3.2.2" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio">
       <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
 
@@ -252,6 +275,14 @@ public async Task ValidationFilter_InvalidRequest_Returns422()
   </ItemGroup>
 </Project>
 ```
+
+在 Asgard 框架源码的 `src` 目录中运行与 CI 一致的测试。应用项目应替换为自己的解决方案路径和筛选条件。
+
+```powershell
+dotnet test --solution Test/Asgard.All.slnx --configuration Release --filter "Category!=RedisIntegration"
+```
+
+此命令排除了 Redis 集成测试。补测时在独立环境中为 `127.0.0.1:6379` 提供测试专用 Redis，将过滤器改为 `Category=RedisIntegration`。RabbitMQ 用例另需设置 `ASGARD_RABBITMQ_ENDPOINT` 指向本机独立测试实例。仅在该实例已启用延迟消息插件时设置 `ASGARD_RABBITMQ_DELAY_PLUGIN=1`。
 
 ## Integration Test Base Class
 
@@ -276,8 +307,8 @@ public abstract class IntegrationTestBase : IClassFixture<WebApplicationFactory<
         });
     }
 
-    public virtual Task InitializeAsync() => Task.CompletedTask;
-    public virtual Task DisposeAsync() => Task.CompletedTask;
+    public virtual ValueTask InitializeAsync() => ValueTask.CompletedTask;
+    public virtual ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     protected async Task<T> GetAsync<T>(string url)
     {
@@ -291,3 +322,4 @@ public abstract class IntegrationTestBase : IClassFixture<WebApplicationFactory<
         return await Client.PostAsJsonAsync(url, content);
     }
 }
+```

@@ -11,7 +11,9 @@ Asgard 框架的 AI 技能仓库。
 - 集中管理和版本控制技能定义文件
 - 方便在不同开发环境间同步技能配置
 
-## Asgard 8.2 开发基线
+## Asgard 8.2.2 开发基线
+
+从 8.2.0 或 8.2.1 升级时，将项目已引用的 Asgard 包统一到 `8.2.2`。如果应用还直接引用了 Serilog、Redis 或宿主的其他依赖，请按 [NuGet 升级指引](skills/asgard-dotnet-11-csharp-15/references/nuget.md) 核对版本，避免还原时降级。
 
 Asgard 开发统一使用 .NET 11 / C# 15。starter 和插件都以 `net11.0` 为目标；通过 `host.openApi` 开启 [OpenAPI + Scalar](skills/asgard-host-features/references/openapi-scalar.md)。编码入口是 `$asgard-dotnet-11-csharp-15`，更新技能后可重新运行下方安装脚本。旧应用见 [升级指引](skills/asgard-host-features/references/openapi-scalar.md#迁移到-asgard-8x)。
 
