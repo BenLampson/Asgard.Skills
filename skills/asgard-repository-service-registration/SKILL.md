@@ -1,141 +1,31 @@
 ---
 name: asgard-repository-service-registration
-description: "实现 Asgard 仓储与服务 DI 注册，包括 RepositoryAttribute、程序集扫描、AddRepositories 和 PluginConventions；约束仓储基类构造与更新路径。"
+description: "实现 Asgard 9 的服务与仓储契约、插件归属和手工 DI，排查 ASG1001–1003 及 ASG1101–1102。"
 ---
 
-# Asgard 仓储与服务注册
+# 服务与仓储注册
 
-## 缓存版本边界
+调用现有能力先读服务接口、请求与返回模型和相邻测试。接口应写清查询范围、空值、取消、业务错误和副作用。改持久化才继续读仓储接口、实体和实现。
 
-8.0 的业务入口是 `ctx.Redis.Cache`。仓储内部继续使用 `IAsgardCache`。未启用时读返回未命中，写入与失效为空操作。缓存契约见 `$asgard-cache`。
+## 宿主自动注册
 
+- 一个具体入口的插件程序集，`[Service] OrderService : IOrderService` 和 `[Repository] OrderRepository : IOrderRepository` 会由宿主装配。调用者注入接口，同一作用域共享一个实例。无需写扫描回调。
+- 默认唯一匹配 `I + 实现类名`。不同名或冲突时指定 `[Service(typeof(IOrderReader))]`。契约必须是实际实现的封闭接口。辅助接口、具体类和释放接口不自动注册。
+- 同程序集有多个入口，即使只选了一个也要声明 `[Service(Plugin = typeof(OrdersPlugin))]` 或对应的仓储标记。控制器与作业也应标明归属。
+- 同一普通业务契约重复注册会阻止构建。集合、装饰器、keyed 服务、开放泛型、非 Scoped 生命周期由插件移除标记并手工注册整组。不要把可释放对象重复登记到多个服务描述符。
+- 非插件容器可按需调用 `AddRepositories` 或 `AddServices`，仅用于无入口或单入口程序集。业务配置另用 `context.RegisterPluginConfiguration<TConfig>()`。
 
-## 作用
+## 数据边界
 
-本模块用于标记、扫描并自动注册仓储类与业务服务类，遵循约定大于配置原则。
+仓储派生类向基类传入 `IFreeSql`、`IAsgardCache`、`ILogger` 和 `IAsgardRepositoryContext`。保留租户身份、追踪和锁上下文。跨仓储事务从服务显式传入同一个 `IUnitOfWork`，用 `WithUnitOfWorkAsync(unit, ct => InsertAsync(entity, ct), token)` 临时绑定，按顺序执行。细节见 [数据库](../asgard-database/SKILL.md)。
 
-结构与规则边界：
+## 验证
 
-- 仓储接口默认放在 `Domains/IRepositories`
-- 仓储实现默认放在 `Domains/Repositories`
-- 服务接口默认放在 `Services/IServices`
-- 服务实现默认放在 `Services/Services`
-- 项目结构见 `$asgard-plugin-structure`
-- 编码硬规则见 `$asgard-dotnet-11-csharp-15`
-- 乐观锁与更新路径规则见 `$asgard-database`
-- 需要对仓储/服务层改动做复查时，请启用 `$asgard-backend-guard`
+分别验证同 scope、跨 scope、禁用插件、冲突和释放次数。ASG1001 查同名接口，ASG1002 查直接注入实现，ASG1003 查非法特性或契约。ASG1101 查自动和手工注册冲突，ASG1102 查入口归属。定位标记时参考 [ServiceAttribute](references/ServiceAttribute.cs) 和 [RepositoryAttribute](references/RepositoryAttribute.cs)。
 
-什么时候使用本 skill：
-- 实现新的数据库仓储类时
-- 在独立模块中批量注册多个服务时
-- 在插件中按照约定自动扫描注册时
-- 需要决定使用显式 DI 注册还是约定扫描时
+按任务取用 [服务](templates/Service.cs.template)、[仓储](templates/Repository.cs.template)、[独立容器扫描](templates/AddRepositories_Manual.cs.template)。接口和实现分文件，目录遵循 [插件结构](../asgard-plugin-structure/SKILL.md)。
 
-## 核心约定
-
-### 仓储注册
-
-| 步骤 | 做法 |
-|------|------|
-| 1. 标记仓储类 | 添加 `[Repository]` 特性 |
-| 2. 基类继承 | 统一继承 `AbsAsgardRepositoryBase<TEntity, TKey>`，并注入 `IAsgardCache`、`ILogger<TRepository>`、`IAsgardRepositoryContext` |
-| 3. 插件中注册 | 使用 `context.AddPluginConventions<TPlugin, TConfig>()` 一键完成 |
-| 3. 非插件或特殊扫描范围 | 才手动调用 `services.AddRepositories(typeof(EntryType).Assembly)` |
-
-**代码示例 - 定义仓储：**
-
-```csharp
-namespace {Namespace}.Domains.Repositories;
-
-[Repository]
-public class {EntityName}Repository : AbsAsgardRepositoryBase<{EntityName}, {KeyType}>, I{EntityName}Repository
-{
-    public {EntityName}Repository(
-        IFreeSql fsql,
-        IAsgardCache cache,
-        ILogger<{EntityName}Repository> logger,
-        IAsgardRepositoryContext repositoryContext)
-        : base(fsql, cache, logger, repositoryContext)
-    {
-    }
-}
-```
-
-**租户仓储补充约定：**
-
-- 如果实体继承 `AbsAsgardTenantEntity`，默认查询路径依赖 FreeSql 全局过滤自动附加当前租户条件
-- 仓储构造函数必须注入 `IAsgardCache cache` 并传给 `base(...)`，不要因为业务代码没有显式使用缓存就省略
-- 仓储构造函数里应注入 `IAsgardRepositoryContext`，让 `AbsAsgardRepositoryBase` 统一获取身份、追踪与分布式锁入口
-- 即使 `caching.enabled: false`，Yggdrasil 也会注册可注入的空 `IAsgardCache`，仓储构造函数不需要为“禁用缓存”分支改写
-- 业务服务和控制器不需要重复计算默认租户过滤；跨租户场景必须通过服务端授权器和 `CreateCrossTenantScope()` 建立范围，空租户不授予权限。目标包含单实体共享缓存补丁时读取 [范围与缓存契约](../asgard-database/references/shared-entity-cache-tenant-scopes.md)
-
-**代码示例 - 手动注册（仅非插件或特殊扫描范围）：**
-
-```csharp
-// 扫描当前程序集中所有 [Repository] 标记的类
-_ = services.AddRepositories(typeof(Program).Assembly);
-```
-
-**代码示例 - 插件约定注册：**
-
-```csharp
-// 自动扫描仓储+服务，并加载插件配置
-var config = context.AddPluginConventions<{PluginName}Plugin, {PluginConfig}Config>();
-```
-
-插件项目默认只能保留上面的 `AddPluginConventions`。除非要扫描插件程序集之外的额外程序集，否则不要同时再写 `AddRepositories(...)` 或 `AddServices(...)`。
-
-### 业务服务注册
-
-| 场景 | 推荐做法 |
-|------|----------|
-| 少量服务 | 显式 `services.AddScoped/AddSingleton/AddTransient` |
-| 模块批量扫描 | 使用 `[Service]` 特性 + `services.AddServices(assembly)` |
-| 插件模块 | 交给 `AddPluginConventions` 自动处理 |
-
-插件模块中，显式 DI 只用于 `AddPluginConventions` 覆盖不了的对象，例如 SignalR、第三方 SDK client、HostedService、特殊单例、跨程序集能力或需要自定义生命周期的服务。普通业务服务只要带 `[Service]` 并在插件程序集内，就不要再手写注册。
-
-**代码示例 - 服务接口与实现必须分文件：**
-
-接口文件：`Services/IServices/I{ServiceName}Service.cs`
-
-```csharp
-namespace {Namespace}.Services.IServices;
-
-public interface I{ServiceName}Service
-{
-}
-```
-
-实现文件：`Services/Services/{ServiceName}Service.cs`
-
-```csharp
-namespace {Namespace}.Services.Services;
-
-[Service]
-public class {ServiceName}Service : I{ServiceName}Service
-{
-    private readonly I{RepositoryName}Repository _{repositoryNameCamel};
-
-    public {ServiceName}Service(I{RepositoryName}Repository {repositoryNameCamel})
-    {
-        _{repositoryNameCamel} = {repositoryNameCamel};
-    }
-}
-```
-
-## 职责分离原则
-
-- **仓储层**：只做数据访问（CRUD、查询）
-- **业务服务层**：做跨仓储编排、事务、缓存调用
-- **控制器**：只调用业务服务，不直接访问仓储
-- **插件扫描入口**：插件中默认只调用 `AddPluginConventions<TPlugin, TConfig>()`
-- **扫描范围**：只扫描当前模块程序集，不扫描整个解决方案；跨程序集扫描必须有明确理由
-- **目录归属**：仓储与服务默认按结构 skill 的目录归位
-- **租户隔离**：默认由框架仓储基类和 FreeSql 过滤器统一承接，不要让每个仓储各自实现一套
-- **默认更新策略**：乐观锁实体必须采用“先查后改”，不要在服务层把 DTO 重建成新实体后直接更新
-
-## 服务层更新硬规则
+## 并发更新
 
 对于继承 `AbsAsgardBaseEntity`、`AbsAsgardTenantEntity`、`AbsAsgardTenantUserDataEntity` 的实体服务，生成更新代码时必须遵守以下要求：
 
@@ -163,34 +53,3 @@ var entity = dto.ToEntity();
 entity.Id = id;
 await repository.UpdateAsync(entity);
 ```
-
-## 代码模板
-
-完整的模板文件见 `templates/` 目录：
-- `Repository.cs.template` - 仓储类模板
-- `Service.cs.template` - 业务服务模板
-- `AddRepositories_Manual.cs.template` - 手动注册模板
-- `AddPluginConventions.cs.template` - 插件约定注册模板
-
-AI 生成代码时，建议套用这些模板保持风格一致。
-
-## 参考源码
-
-需要查看接口定义或实现细节时，阅读 `references/` 目录：
-- `RepositoryAttribute.cs` - 仓储标记特性
-- `RepositoryServiceCollectionExtensions.cs` - `AddRepositories` 扩展方法
-- `PluginConventions_AddPluginConventions.cs` - 插件约定注册方法
-
-## 不要这样做
-
-- ❌ 不要默认 `ServiceScanner` 已经在所有宿主路径中自动接线
-- ❌ 不要在插件项目里既调用 `AddPluginConventions<TPlugin, TConfig>()`，又重复调用 `AddRepositories(typeof(TPlugin).Assembly)` / `AddServices(typeof(TPlugin).Assembly)`
-- ❌ 不要为每个仓储、每个业务服务逐条写 `AddScoped`，只要它们符合 `[Repository]` / `[Service]` 插件约定
-- ❌ 不要把控制器直接当仓储用，不要让控制器写 SQL
-- ❌ 不要扫描范围过大（比如扫描 `Asgard.Common`），导致无关类型被注入
-- ❌ 不要让仓储包含业务逻辑，不要让服务包含 SQL 查询
-- ❌ 不要自行定义另一套仓储/服务目录规则
-- ❌ 不要绕开 `AbsAsgardRepositoryBase` 直接 new `BaseRepository` 作为默认仓储实现
-- ❌ 不要省略仓储构造函数里的 `IAsgardCache`
-- ❌ 不要在每个仓储方法里复制粘贴 `TenantId` 条件，默认租户过滤应交给框架统一处理
-- ❌ 不要在服务层把 DTO 重建成新实体后直接 `UpdateAsync`，这会破坏乐观锁版本和持久化字段

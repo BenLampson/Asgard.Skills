@@ -226,7 +226,7 @@ public async Task ValidationFilter_InvalidRequest_Returns422()
 
 ## Test Project Setup
 
-Asgard 8.2.2 在 `global.json` 选择 `Microsoft.Testing.Platform`。测试框架的包名仍为 `xunit.v3`，对应的 NuGet 版本是 4.0.4。实现 `IAsyncLifetime` 时，`InitializeAsync` 和 `DisposeAsync` 都返回 `ValueTask`。
+Asgard 9.0.0 在 `global.json` 选择 `Microsoft.Testing.Platform`。测试框架的包名仍为 `xunit.v3`，对应的 NuGet 版本是 4.0.4。实现 `IAsyncLifetime` 时，`InitializeAsync` 和 `DisposeAsync` 都返回 `ValueTask`。
 
 集中管理版本时，在 `Directory.Packages.props` 中合并以下测试依赖。已存在的条目直接调整版本，避免重复声明。
 

@@ -1,30 +1,22 @@
-// 历史源码快照（Asgard 5.3 前）：缓存接口与装配不适用于 5.3+。
-// 当前业务缓存契约请读取 asgard-cache/SKILL.md；不要复制本文件的旧缓存调用。
 namespace Asgard.Abstractions.Data;
 
-/// <summary>
-/// 仓储特性，用于标记仓储类以便自动扫描和依赖注入注册。
-/// </summary>
-/// <remarks>
-/// <para>应用此特性后，框架会在启动时自动扫描并注册到依赖注入容器。</para>
-/// <para>注册的生命周期默认为 Scoped，适用于每次请求。</para>
-/// </remarks>
-/// <example>
-/// <para>使用示例：</para>
-/// <code>
-/// [Repository]
-/// public class UserRepository : AbsAsgardRepositoryBase&lt;User, Guid&gt;
-/// {
-///     public UserRepository(
-///         IFreeSql fsql,
-///         IMultiLevelCache cache,
-///         ILogger&lt;UserRepository&gt; logger,
-///         IAsgardRepositoryContext repositoryContext)
-///         : base(fsql, cache, logger, repositoryContext) { }
-/// }
-/// </code>
-/// </example>
+/// <summary>将仓储的唯一业务契约注册为作用域服务，默认匹配同名加 I 前缀的接口。</summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
-public class RepositoryAttribute : Attribute
+public sealed class RepositoryAttribute : Attribute
 {
+    /// <summary>按名称匹配契约。</summary>
+    public RepositoryAttribute() { }
+
+    /// <summary>为名称不同的实现选择一个明确的接口。</summary>
+    public RepositoryAttribute(Type contract)
+    {
+        ArgumentNullException.ThrowIfNull(contract);
+        Contract = contract;
+    }
+
+    /// <summary>显式选择的契约，未指定时按名称解析。</summary>
+    public Type? Contract { get; }
+
+    /// <summary>所属插件的入口类型。同程序集包含多个插件时必须指定。</summary>
+    public Type? Plugin { get; set; }
 }

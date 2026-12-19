@@ -1,4 +1,4 @@
 interface:
   display_name: "Asgard Plugin Development"
   short_description: "编写 Asgard 内建插件入口、PluginBase 与插件级启动装配"
-  default_prompt: "Use $asgard-plugin-development to implement an Asgard built-in plugin entrypoint with PluginBase, PluginWebAppDefaults, AddPluginConventions, and plugin.yaml."
+  default_prompt: "Use $asgard-plugin-development to implement an Asgard built-in plugin entrypoint with PluginBase, PluginWebAppDefaults, automatic registration, and plugin.yaml."

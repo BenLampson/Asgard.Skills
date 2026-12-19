@@ -21,22 +21,6 @@ public abstract class AbsAsgardContext
     public virtual IAsgardDatabase Database => LazyInitializer.EnsureInitialized(ref field,
         () => new DatabaseFeature(Bind<IFreeSql>(nameof(Database))));
 
-    /// <summary>兼容入口，与 Redis.Cache 共用同一能力对象。</summary>
-    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-    public virtual IAsgardCache Cache => Redis.Cache;
-
-    /// <summary>兼容入口，与 Redis.PubSub 共用同一能力对象。</summary>
-    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-    public virtual IRedisPubSub RedisPubSub => Redis.PubSub;
-
-    /// <summary>兼容入口，与 Redis.Stream 共用同一能力对象。</summary>
-    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-    public virtual IRedisStream RedisStream => Redis.Stream;
-
-    /// <summary>兼容入口，与 Redis.Locks 共用同一能力对象。</summary>
-    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-    public virtual IDistributedLock DistributedLock => Redis.Locks;
-
     /// <summary>压缩和解压。</summary>
     public virtual ICompressionService Compression => LazyInitializer.EnsureInitialized(ref field,
         () => new CompressionFeature(Bind<ICompressionService>(nameof(Compression))));
@@ -71,19 +55,8 @@ public abstract class AbsAsgardContext
     public virtual IKeyGenerator KeyGenerator => LazyInitializer.EnsureInitialized(ref field,
         () => new KeyGeneratorFeature(Bind<IKeyGenerator>(nameof(KeyGenerator))));
 
-    /// <summary>查看宿主公开的生效配置并执行校验，保留既有属性签名。</summary>
-    public virtual ISystemConfig SystemConfig => LazyInitializer.EnsureInitialized(ref field,
-        CreateConfig);
-
-    /// <summary>读取当前宿主和插件注册的强类型配置。兼容自定义上下文重写的 SystemConfig。</summary>
-    public virtual IAsgardConfig Config => LazyInitializer.EnsureInitialized(ref field, () =>
-    {
-        var existing = SystemConfig;
-        if (existing is IAsgardConfig reader) return reader;
-        var descriptor = new FeatureDescriptor(nameof(Config), true, history: LazyInitializer.EnsureInitialized(ref _history));
-        descriptor.Attach(existing);
-        return new SystemConfigFeature(new(descriptor, () => existing), ResolveConfiguration);
-    });
+    /// <summary>按需读取宿主及插件注册的强类型配置。</summary>
+    public virtual IAsgardConfig Config => LazyInitializer.EnsureInitialized(ref field, CreateConfig);
 
     /// <summary>按需装配校验和强类型配置的共同入口。</summary>
     internal virtual IAsgardConfig CreateConfig() =>
@@ -124,10 +97,5 @@ public abstract class AbsAsgardContext
     /// <summary>业务结构化日志，兼容标准 ILogger 的级别、分类和作用域。</summary>
     public virtual Logging.IAsgardLog Log => LazyInitializer.EnsureInitialized(ref field,
         () => new LogFeature(Bind<ILoggerFactory>(nameof(Log), Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance),
-            () => DatabaseLogQuery));
-
-    /// <summary>兼容入口，与 Log.Query 共用同一数据库日志查询服务。</summary>
-    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-    public virtual IDatabaseLogQueryService DatabaseLogQuery => LazyInitializer.EnsureInitialized(ref field,
-        () => new DatabaseLogQueryFeature(Bind<IDatabaseLogQueryService>("Log.Query")));
+            () => new DatabaseLogQueryFeature(Bind<IDatabaseLogQueryService>("Log.Query"))));
 }

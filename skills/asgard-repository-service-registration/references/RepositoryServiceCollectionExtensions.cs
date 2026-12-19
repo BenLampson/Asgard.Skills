@@ -17,7 +17,7 @@ public static class RepositoryServiceCollectionExtensions
     /// <returns>服务集合实例，支持链式调用。</returns>
     /// <remarks>
     /// <para>此方法会扫描指定程序集中带有 <see cref="RepositoryAttribute"/> 特性的类。</para>
-    /// <para>对于每个找到的仓储类，会将其注册为自身类型的服务。</para>
+    /// <para>仅注册唯一仓储接口，多入口程序集请交由宿主装配。</para>
     /// </remarks>
     /// <example>
     /// <code>
@@ -45,7 +45,7 @@ public static class RepositoryServiceCollectionExtensions
     /// <returns>服务集合实例，支持链式调用。</returns>
     /// <remarks>
     /// <para>此方法会扫描指定程序集中带有 <see cref="RepositoryAttribute"/> 特性的类。</para>
-    /// <para>对于每个找到的仓储类，会将其注册为自身类型的服务。</para>
+    /// <para>仅注册唯一仓储接口，多入口程序集请交由宿主装配。</para>
     /// </remarks>
     /// <example>
     /// <code>
@@ -70,26 +70,11 @@ public static class RepositoryServiceCollectionExtensions
             throw new ArgumentException("至少需要指定一个程序集", nameof(assemblies));
         }
 
-        var descriptors = new List<RepositoryDescriptor>();
         foreach (var assembly in assemblies)
         {
-            descriptors.AddRange(RepositoryScanner.ScanRepositories(assembly));
+            BusinessContract.RegisterStandalone(services, assembly, repositories: true);
+            logger?.LogDebug("已注册程序集 {AssemblyName} 的仓储契约。", assembly.GetName().Name);
         }
-
-        foreach (var descriptor in descriptors)
-        {
-            // 注册仓储类本身
-            _ = services.AddScoped(descriptor.ImplementationType, descriptor.ImplementationType);
-            
-            // 注册仓储类实现的所有接口
-            var interfaces = descriptor.ImplementationType.GetInterfaces();
-            foreach (var @interface in interfaces)
-            {
-                _ = services.AddScoped(@interface, descriptor.ImplementationType);
-            }
-        }
-
-        logger?.LogInformation("已扫描并注册 {Count} 个仓储类", descriptors.Count);
         return services;
     }
 
@@ -101,7 +86,7 @@ public static class RepositoryServiceCollectionExtensions
     /// <returns>服务集合实例，支持链式调用。</returns>
     /// <remarks>
     /// <para>此方法会扫描指定类型所在程序集中带有 <see cref="RepositoryAttribute"/> 特性的类。</para>
-    /// <para>对于每个找到的仓储类，会将其注册为自身类型的服务。</para>
+    /// <para>仅注册唯一仓储接口，多入口程序集请交由宿主装配。</para>
     /// </remarks>
     /// <example>
     /// <code>
@@ -123,7 +108,7 @@ public static class RepositoryServiceCollectionExtensions
     /// <returns>服务集合实例，支持链式调用。</returns>
     /// <remarks>
     /// <para>此方法会扫描指定类型所在程序集中带有 <see cref="RepositoryAttribute"/> 特性的类。</para>
-    /// <para>对于每个找到的仓储类，会将其注册为自身类型的服务。</para>
+    /// <para>仅注册唯一仓储接口，多入口程序集请交由宿主装配。</para>
     /// </remarks>
     /// <example>
     /// <code>

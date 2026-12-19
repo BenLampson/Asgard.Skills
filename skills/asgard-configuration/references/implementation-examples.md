@@ -125,7 +125,7 @@ protected override Task OnConfigureServicesAsync(
     IPluginServiceConfigurationContext context,
     CancellationToken cancellationToken)
 {
-    var config = context.AddPluginConventions<{PluginName}, {ConfigName}>();
+    var config = context.RegisterPluginConfiguration<{ConfigName}>();
     {AdditionalRegistration}
     return Task.CompletedTask;
 }

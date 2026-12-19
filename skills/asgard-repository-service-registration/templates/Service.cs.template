@@ -1,9 +1,12 @@
 namespace {Namespace}.Services.Services;
 
+/// <summary>通过业务契约提供{ServiceName}能力。</summary>
+[Service]
 public class {ServiceName}Service : I{ServiceName}Service
 {
     private readonly I{RepositoryName}Repository _{repositoryNameCamel};
 
+    /// <summary>注入仓储契约。</summary>
     public {ServiceName}Service(I{RepositoryName}Repository {repositoryNameCamel})
     {
         _{repositoryNameCamel} = {repositoryNameCamel};

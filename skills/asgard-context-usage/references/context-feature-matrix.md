@@ -2,7 +2,7 @@
 
 表中 `ctx` 是当前 DI 作用域中的 `AbsAsgardContext`。Yggdrasil 一列指可正常构建的最小宿主，省略可选模块的 YAML，应用未另行注册服务。空容器一列指只调用 `new ServiceCollection().AddAsgardContext()`，没有其他注册。两种容器的根入口和子入口始终可取得。
 
-## Asgard 8.1
+## Asgard 9.0
 
 | 规范根入口 | 最小 Yggdrasil | 空容器 | 业务用途及缺省行为 |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@
 
 `ctx.GetFeatures()` 返回只读的 `IReadOnlyDictionary<string, IAsgardFeature>`。键是上表 14 个属性名。检查 `Status`、`Configuration`、`LastError` 即可观察模块，无需打开连接。通过 `IAsgardFeature` 类型输出诊断，将授权和可返回的字段限定在运维边界内。
 
-| 兼容属性 | 新代码入口 |
+| 9.0 已删除的 8.x 属性 | 新代码入口 |
 | --- | --- |
 | `ctx.Cache` | `ctx.Redis.Cache` |
 | `ctx.RedisPubSub` | `ctx.Redis.PubSub` |
