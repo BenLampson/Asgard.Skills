@@ -17,6 +17,7 @@ public partial class YggdrasilHostBuilder
     private Action<IHost>? _afterHostBuild;
     private Action<IApplicationBuilder>? _configureMiddleware;
     private readonly HashSet<Type> _builtInPluginTypes = [];
+    private readonly Dictionary<string, Assembly> _sharedContracts = new(StringComparer.OrdinalIgnoreCase);
     private AsgardConfigurationRoot? _asgardConfiguration;
     private PluginConfig? _pluginConfig;
     private IReadOnlyList<PluginDescriptor> _pluginDescriptors = Array.Empty<PluginDescriptor>();
@@ -45,6 +46,23 @@ public partial class YggdrasilHostBuilder
     {
         if (!File.Exists(configFilePath)) throw new FileNotFoundException($"配置文件未找到：{configFilePath}", configFilePath);
         _configFilePath = configFilePath;
+    }
+
+    /// <summary>
+    /// 让隔离加载的插件使用宿主提供的同一份业务接口或模型程序集。
+    /// 只接受显式声明的契约，不递归共享整个依赖目录。引用身份不匹配时构建失败。
+    /// </summary>
+    public YggdrasilHostBuilder SharePluginContractAssembly(Assembly assembly)
+    {
+        ArgumentNullException.ThrowIfNull(assembly);
+        var name = assembly.GetName().Name!;
+        if (assembly.IsDynamic || PluginLoadContext.IsFrameworkAssembly(name) ||
+            PluginLoaderHelper.FindPluginTypes(assembly).Count != 0)
+            throw new ArgumentException($"ASG1103: {name} 必须是独立契约程序集，不能是框架或插件入口。", nameof(assembly));
+        if (_sharedContracts.TryGetValue(name, out var previous) && !ReferenceEquals(previous, assembly))
+            throw new InvalidOperationException($"ASG1103: 重复的契约程序集 {previous.FullName} 和 {assembly.FullName}。");
+        _sharedContracts[name] = assembly;
+        return this;
     }
 
     /// <summary>
@@ -274,6 +292,7 @@ public partial class YggdrasilHostBuilder
             _afterHostBuild = _afterHostBuild,
             _configureMiddleware = _configureMiddleware
         };
+        foreach (var pair in _sharedContracts) builder._sharedContracts.Add(pair.Key, pair.Value);
         builder._builtInPluginTypes.UnionWith(_builtInPluginTypes);
         return builder;
     }

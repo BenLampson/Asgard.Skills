@@ -151,8 +151,8 @@ public class {PluginName} : PluginBase
         CancellationToken cancellationToken)
     {
         // ✅ 正确：这里只注册服务
-        context.Services.AddRepositories(typeof({PluginName}).Assembly);
-        context.Services.AddScoped<IMyService, MyService>();
+        // 示例仅针对没有自动标记的特殊服务。仓储与普通业务服务由宿主按标记装配。
+        _ = context.Services.AddScoped<IMyService, MyService>();
 
         // ❌ 错误：不要在这里解析服务
         // var service = context.Services.BuildServiceProvider().GetService<IMyService>();

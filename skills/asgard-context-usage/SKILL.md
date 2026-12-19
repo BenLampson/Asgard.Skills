@@ -1,6 +1,6 @@
 ---
 name: asgard-context-usage
-description: "使用 Asgard 8.1 的 AbsAsgardContext 查看完整能力及缺省状态，访问日志、配置、Redis、数据库、消息和其他模块。"
+description: "使用 Asgard 9.0 的 AbsAsgardContext 查看完整能力及缺省状态，访问日志、配置、Redis、数据库、消息和其他模块。"
 ---
 
 # Asgard Context
@@ -9,7 +9,7 @@ description: "使用 Asgard 8.1 的 AbsAsgardContext 查看完整能力及缺省
 
 ## 能力入口
 
-查看宿主默认装配、独立容器、子模块或旧版用法时，读 [完整状态与兼容属性表](references/context-feature-matrix.md)。`ctx.GetFeatures()` 枚举当前容器里的 14 个规范根入口。每个条目都能读取 `Status`、`Configuration` 和 `LastError`。
+查看宿主默认装配、独立容器、子模块或旧版用法时，读 [完整状态与迁移表](references/context-feature-matrix.md)。`ctx.GetFeatures()` 枚举当前容器里的 14 个规范根入口。每个条目都能读取 `Status`、`Configuration` 和 `LastError`。
 
 | 入口 | 用途 |
 | --- | --- |
@@ -41,4 +41,4 @@ ctx.Trace.AddNote("已完成订单校验");
 
 Yggdrasil 在服务注册钩子执行完毕后固定声明。自定义容器可先注册模块，再调用 `AddAsgardContext()`；需要在 Context 注册之后声明惰性能力时，用 `AddAsgardFeature<T>` 指定 `status` 和可展示的 `configuration`。普通工厂在首次业务操作时解析并补充自身状态。若要反复修改同一服务集合、构建多个相互独立的容器，使用 `services.BuildAsgardServiceProvider()`，每个容器会固定自己最终的声明。
 
-8.1 保留六个兼容属性，映射见 [状态表](references/context-feature-matrix.md)。接口契约见 [IAsgardFeature](references/IAsgardFeature.cs)。更多示例见 [业务调用](references/implementation-examples.md)。
+9.0 删除六个兼容属性和手工构造入口。测试用 `AddAsgardContext()` 后从 scope 解析 `AbsAsgardContext`，映射见 [状态表](references/context-feature-matrix.md)。接口契约见 [IAsgardFeature](references/IAsgardFeature.cs)。更多示例见 [业务调用](references/implementation-examples.md)。

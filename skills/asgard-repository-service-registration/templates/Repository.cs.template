@@ -1,8 +1,10 @@
 namespace {Namespace}.Domains.Repositories;
 
+/// <summary>管理{EntityName}的持久化。</summary>
 [Repository]
 public class {EntityName}Repository : AbsAsgardRepositoryBase<{EntityName}, {KeyType}>, I{EntityName}Repository
 {
+    /// <summary>使用宿主装配的身份、缓存和追踪上下文。</summary>
     public {EntityName}Repository(
         IFreeSql fsql,
         IAsgardCache cache,

@@ -1,8 +1,12 @@
 /// <summary>
 /// {Summary}
 /// </summary>
-public class {PluginName} : PluginBase
+public sealed class {PluginName} : PluginBase
 {
+    public override string Id => "{PluginId}";
+    public override string Name => nameof({PluginName});
+    public override Version Version => new(1, 0);
+
     /// ConfigureServicesAsync 阶段
     /// 只做服务注册，不解析服务
     protected override Task OnConfigureServicesAsync(
@@ -10,8 +14,8 @@ public class {PluginName} : PluginBase
         CancellationToken cancellationToken)
     {
         // ✅ 正确：这里只注册服务
-        context.Services.AddRepositories(typeof({PluginName}).Assembly);
-        context.Services.AddScoped<IMyService, MyService>();
+        // 示例仅针对没有自动标记的特殊服务。仓储与普通业务服务由宿主按标记装配。
+        _ = context.Services.AddScoped<IMyService, MyService>();
 
         // ❌ 错误：不要在这里解析服务
         // var service = context.Services.BuildServiceProvider().GetService<IMyService>();
@@ -40,7 +44,7 @@ public class {PluginName} : PluginBase
         CancellationToken cancellationToken)
     {
         // ✅ 正确：这里可以注册中间件
-        context.App.UseMyMiddleware();
+        // 按需调用项目内实际存在的中间件扩展。
 
         // 映射端点...
 

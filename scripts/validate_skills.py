@@ -79,8 +79,10 @@ for folder in skills:
             errors.append(f"{source}: legacy cache API in current guidance/template")
 
         if source.suffix == ".template" and folder.name.startswith("asgard-"):
-            if re.search(r"(?:AsgardContext|[Cc]ontext)\.(?:Cache|DistributedLock|RedisPubSub|RedisStream)\b", content):
-                errors.append(f"{source}: use the Asgard 8 Context.Redis entry point")
+            if "AddPluginConventions" in content:
+                errors.append(f"{source}: obsolete plugin registration")
+            if re.search(r"(?:AsgardContext|[Cc]ontext)\.(?:Cache|DistributedLock|RedisPubSub|RedisStream|DatabaseLogQuery|SystemConfig)\b", content):
+                errors.append(f"{source}: use the Asgard 9 Context entry point")
             if re.search(r"(?:AsgardContext|[Cc]ontext)\.(?:Redis|MessageQueue|JobScheduler|Encryption|PasswordHasher|KeyGenerator|TenantScopeFactory|Trace|DatabaseLogQuery)\s*(?:[!=]=\s*null|is(?: not)? null|\?\.)", content):
                 errors.append(f"{source}: inspect the feature status on the non-null Context property")
 

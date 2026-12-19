@@ -39,7 +39,7 @@ Yggdrasil 8.x 在同一个键有多个值时，按下列顺序选取。表首优
 
 宿主按主配置和进程配置中的 `host.application.environment` 选环境文件，缺省依次取 `ASPNETCORE_ENVIRONMENT`、`DOTNET_ENVIRONMENT` 和 `Development`。部署可使用 `Integration` 等自定义环境名。`IConfiguration`、强类型对象和配置观察回调使用同一份合并结果。
 
-自定义 `AsgardConfigurationBuilder` 按调用者添加来源的顺序合并，后加入的值生效。`AddPluginConventions` 从该插件的清单绑定配置。需要读取部署变量时在 `plugin.yaml` 中写 `${env:变量名}`，并确保进程实际收到该变量。见 [插件配置注入](../asgard-plugin-development/SKILL.md#插件配置注入硬规则)。
+自定义 `AsgardConfigurationBuilder` 按调用者添加来源的顺序合并，后加入的值生效。`context.RegisterPluginConfiguration<TConfig>()` 从该插件的清单绑定配置。需要读取部署变量时在 `plugin.yaml` 中写 `${env:变量名}`，并确保进程实际收到该变量。见 [插件配置注入](../asgard-plugin-development/SKILL.md#插件配置注入硬规则)。
 
 `AfterConfigurationLoad` 执行时配置已经合并，只能读取不可变快照。修改 `host.*` 应在启动前设置配置源；钩子签名和迁移见 [宿主钩子](../asgard-host-project/SKILL.md#构建钩子顺序)。
 
@@ -47,7 +47,7 @@ Yggdrasil 8.x 在同一个键有多个值时，按下列顺序选取。表首优
 
 8.1 的 `ctx.Config.Get<TConfig>()` 读取当前作用域注册的同一个配置对象，类型约束为 `class, ISystemConfig`。例如已由插件清单装配的 `OrdersConfig` 可写为 `var settings = ctx.Config.Get<OrdersConfig>();`。模块已启用但类型未注册时，调用会抛出明确异常，并记入配置模块的 `LastError`。
 
-运维展示使用 `ctx.Config.Configuration` 的白名单快照。业务读取到的强类型对象可能包含连接串、令牌或密码，只取本次业务需要的字段。`ctx.SystemConfig` 是原有校验与摘要入口。各类容器的默认状态见 [Context 能力表](../asgard-context-usage/references/context-feature-matrix.md)。
+运维展示使用 `ctx.Config.Configuration` 的白名单快照。业务读取到的强类型对象可能包含连接串、令牌或密码，只取本次业务需要的字段。9.0 的校验入口为 `ctx.Config.Validate()`。各类容器的默认状态见 [Context 能力表](../asgard-context-usage/references/context-feature-matrix.md)。
 
 自定义配置读取器的契约见 [IAsgardConfig](references/IAsgardConfig.cs)。
 
@@ -132,7 +132,7 @@ database:
 - `AsgardConfigurationBuilder.cs` - 配置构建器
 - `AsgardConfigurationRoot.cs` - 合并配置根与占位符解析
 - `YamlConfigLoader.cs` - YAML 配置加载器
-- `PluginConventions.cs` - 插件配置加载约定
+- [插件配置绑定](templates/RegisterPluginConfiguration.cs.template)
 
 结构规范请参考 `$asgard-plugin-structure`。
 

@@ -33,7 +33,9 @@ public sealed class AsgardConfigurationBuilder
         }
 
         // 后加入的数据源覆盖先加入的数据源，遵循常见配置系统的“后者优先”约定。
-        AsgardConfigurationRoot.MergeInto(_data, YamlConfigLoader.LoadDictionaryFromFile(path));
+        var values = YamlConfigLoader.LoadDictionaryFromFile(path);
+        RemovedConfigurationKeys.ValidateFile(values, path);
+        AsgardConfigurationRoot.MergeInto(_data, values);
         return this;
     }
 

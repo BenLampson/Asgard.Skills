@@ -34,7 +34,7 @@ description: "配置 Asgard 数据库或编写 FreeSql 实体、仓储和更新�
   `IAsgardRepositoryContext`
 - 新增或迁移仓储时必须注入 `IAsgardCache cache` 并传给 `base(...)`，不要因为业务代码没有显式使用缓存就省略
 - 即使 `caching.enabled: false`，Yggdrasil 也会注册可注入的空 `IAsgardCache`，仓储构造函数不需要为“禁用缓存”分支改写
-- 新仓储默认使用 `IAsgardRepositoryContext`，旧的 `IAsgardIdentityContext` / `IAsgardTraceScopeFactory` 重载只作为兼容路径
+- 9.0 仓储基类必须传 `IAsgardRepositoryContext`，旧三参及拆传身份、追踪的重载已移除
 
 当前仓库的更新路径还必须统一遵守一条硬规则：
 
@@ -322,12 +322,16 @@ entity.Id = id;
 await repository.UpdateAsync(entity);
 ```
 
+## 跨仓储事务
+
+`ctx.Database.InTransactionAsync` 由服务发起，两个仓储方法都显式接收同一 `IUnitOfWork` 和取消令牌。原生操作使用 `unit.Orm`。基类方法使用 `WithUnitOfWorkAsync(unit, ct => InsertAsync(entity, ct), token)`，同一仓储串行调用。不要自行提交或吞掉异常。校验第二步失败、取消均无部分写入，成功提交后再失效缓存。只包一层回调不会绑定直接注入的仓储或 `ctx.Database.Orm`。
+
 ## 注册方式
 
 | 场景 | 推荐做法 |
 |------|----------|
 | 独立模块（非插件）| `services.AddRepositories(typeof(EntryType).Assembly)` |
-| 插件模块 | `context.AddPluginConventions<TPlugin, TConfig>()` 自动扫描 |
+| 插件模块 | 宿主自动注册带标记的业务接口，见 [注册约定](../asgard-repository-service-registration/SKILL.md) |
 | 单个服务 | 显式 `AddScoped<IRepository, RepositoryImpl>` |
 
 ## 代码模板

@@ -126,7 +126,7 @@ Trace:
 
 ## 持久化记录查询
 
-业务入口是 `asgardContext.Trace.Query` 和 `asgardContext.Log.Query`。8.0 的 `asgardContext.DatabaseLogQuery` 在 8.1 保留为同一个日志查询对象。关闭对应的持久化或省略该服务时仍可读取 `Status`、`Configuration` 和 `LastError`，执行关闭的查询会抛出 `AsgardFeatureDisabledException`。历史追踪、日志查询的脱敏故障摘要分别见 `Trace.LastError` 和 `Log.LastError`。
+业务入口是 `asgardContext.Trace.Query` 和 `asgardContext.Log.Query`。9.0 已移除原独立日志查询入口。关闭对应的持久化或省略该服务时仍可读取 `Status`、`Configuration` 和 `LastError`，执行关闭的查询会抛出 `AsgardFeatureDisabledException`。历史追踪、日志查询的脱敏故障摘要分别见 `Trace.LastError` 和 `Log.LastError`。
 
 `Trace.IsEnabled` 表示当前有活动追踪请求，`Trace.Query.Status` 表示历史查询是否已装配。只注册查询的自定义宿主会显示 `Trace.Status == AsgardFeatureStatus.PartiallyEnabled`。Yggdrasil 自动装配，自定义宿主注册 `TraceOptions`、`LogConfig`、`AddAsgardObservabilityQueries()` 和 `AddAsgardContext()`。
 

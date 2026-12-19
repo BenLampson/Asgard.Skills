@@ -1,12 +1,12 @@
 ---
 name: asgard-plugin-development
-description: "实现 Asgard 内建插件入口、PluginBase、AddPluginConventions 和 plugin.yaml 装配。Program.cs 启动编排用 asgard-host-project。"
+description: "实现 Asgard 内建插件入口、PluginBase、业务自动注册和 plugin.yaml 装配。Program.cs 启动编排用 asgard-host-project。"
 ---
 
 # Asgard Plugin Development
 
 
-Asgard 8.0 的业务插件引用 `Asgard.PluginSdk`。Starter 显式引用 `Asgard.Yggdrasil.AspNetCore`，使用 `Asgard.PluginSdk` 命名空间调用 `PluginWebAppDefaults.RunAsync<TPlugin>()`。仅开发插件约定、作用域或映射时，只需插件 SDK。
+Asgard 9.0 的业务插件引用 `Asgard.PluginSdk`。Starter 显式引用 `Asgard.Yggdrasil.AspNetCore`，使用 `Asgard.PluginSdk` 命名空间调用 `PluginWebAppDefaults.RunAsync<TPlugin>()`。仅开发插件约定、作用域或映射时，只需插件 SDK。
 
 ## 作用
 
@@ -16,7 +16,7 @@ Asgard 8.0 的业务插件引用 `Asgard.PluginSdk`。Starter 显式引用 `Asga
 
 - `PluginBase`
 - `PluginWebAppDefaults.RunAsync<TPlugin>()`
-- `AddPluginConventions`
+- `RegisterPluginConfiguration<TConfig>`
 - 插件入口类职责
 - `plugin.yaml` 的插件级使用方式
 - 生命周期与启动装配的衔接
@@ -41,7 +41,7 @@ Asgard 8.0 的业务插件引用 `Asgard.PluginSdk`。Starter 显式引用 `Asga
 - 创建新的内建插件入口类
 - 使用 `PluginBase` 编写插件
 - 编写 starter / 启动项目中的 `Program.cs`
-- 在插件中使用 `AddPluginConventions`
+- 在插件中使用 `RegisterPluginConfiguration<TConfig>`
 - 调整 `plugin.yaml` 的插件级配置
 - 解释插件加载、初始化、启动、停止逻辑
 
@@ -66,7 +66,7 @@ Asgard 8.0 的业务插件引用 `Asgard.PluginSdk`。Starter 显式引用 `Asga
 2. 编写插件主体项目中的插件入口类，并继承 `PluginBase`
 3. 在 starter 项目的 `Program.cs` 中使用 `PluginWebAppDefaults.RunAsync<TPlugin>()`
    如果插件自己注册了认证/授权服务，则同时在回调中补上 `UseAuthentication()` 与 `UseAuthorization()`
-4. 在 `OnConfigureServicesAsync` 中使用 `context.AddPluginConventions<TPlugin, TConfig>()`
+4. 有强类型配置时在 `OnConfigureServicesAsync` 中使用 `context.RegisterPluginConfiguration<TConfig>()`
 5. 把插件级配置放在插件项目中的 `plugin.yaml`
 6. 由启动承载方决定 `app.yaml` 的加载位置
 7. 生命周期边界细节交给 `$asgard-plugin-lifecycle`
@@ -81,11 +81,7 @@ Asgard 8.0 的业务插件引用 `Asgard.PluginSdk`。Starter 显式引用 `Asga
 - 注册内建插件
 - 应用推荐插件 Web 中间件默认值
 
-`context.AddPluginConventions<TPlugin, TConfig>()` 已覆盖：
-
-- 扫描插件程序集中的 `[Repository]` 仓储
-- 扫描插件程序集中的 `[Service]` 服务
-- 从宿主选定的插件清单绑定强类型配置，校验后注册具体实例
+宿主按所选入口自动装配标记服务与仓储。[业务注册规则](../asgard-repository-service-registration/SKILL.md) 说明单契约、显式插件归属和多实现。无配置时可完全省略服务注册回调。外部插件依赖取代码与清单条目的并集。隔离插件跨目录使用同一个接口时，将接口及 DTO 放在独立契约程序集，宿主用 `SharePluginContractAssembly(typeof(IOrderReader).Assembly)` 显式共享，核对双方完整程序集标识。
 
 仍需要显式处理的通常是非约定能力：
 
@@ -94,16 +90,14 @@ Asgard 8.0 的业务插件引用 `Asgard.PluginSdk`。Starter 显式引用 `Asga
 - 数据库结构同步或迁移，例如 `CodeFirst.SyncStructure(...)`
 - 不符合 `[Repository]` / `[Service]` 约定的特殊生命周期服务
 
-如果需求只是“注册服务、仓储、插件配置”，默认写 `AddPluginConventions`，不要再生成一串 `AddScoped`、`AddRepositories`、`AddServices`。
-
 Asgard 7.1 起，`plugin.enabled` 只控制外部 DLL 列表和目录扫描。代码显式注册的内建插件仍参与装配；启用外部加载时，显式启用的 DLL 缺失会阻止宿主启动。
 
 ## 插件配置注入硬规则
 
-`AddPluginConventions<TPlugin, TConfig>()` 注册的是 **具体配置类型 `TConfig`**。业务服务、作业和生命周期回调分别通过构造函数或 `GetService<TConfig>()` 直接获取它。例如把作业构造函数的 `IOptions<CleanupConfig> options` 改为 `CleanupConfig config`，并将 `options.Value.DryRun` 改为 `config.DryRun`。
+`RegisterPluginConfiguration<TConfig>()` 注册的是 **具体配置类型 `TConfig`**。业务服务、作业和生命周期回调分别通过构造函数或 `GetService<TConfig>()` 直接获取它。例如把作业构造函数的 `IOptions<CleanupConfig> options` 改为 `CleanupConfig config`，并将 `options.Value.DryRun` 改为 `config.DryRun`。
 
 - 不使用 `IOptions<TConfig>`、`IOptionsSnapshot<TConfig>` 或 `IOptionsMonitor<TConfig>`，也不在宿主中为该配置另做 Options 绑定。旧包可能让 Options 返回一个默认对象；包含本次插件契约的框架在解析时明确报错。宿主及第三方自己的 Options 不受影响。
-- 每种配置用自己的类型。配置和自动作业共享同一份清单快照；`ISystemConfig.Validate()` 在注册前执行。配置必须随部署交付时，用 `context.AddPluginConventions<TPlugin, TConfig>(requireManifest: true)`，可选清单缺失时仍应用并校验默认值。使用该参数前确认目标包已包含新契约；已发布的 7.1.0 可以先完成直接注入迁移。
+- 每种配置用自己的类型。配置和自动作业共享同一份清单快照；`ISystemConfig.Validate()` 在注册前执行。配置必须随部署交付时，用 `context.RegisterPluginConfiguration<TConfig>(requireManifest: true)`，可选清单缺失时仍应用并校验默认值。
 - 已装配插件需要另外读取时用 `plugin.LoadPluginConfig<TConfig>()`。脱离宿主的工具必须传具体文件给 `YamlConfigLoader.LoadPluginConfigFromFile<TConfig>(manifestPath)`。多个插件共用输出目录时各用 `plugin.<插件 ID>.yaml`。
 
 ## 插件路由和外部发现
@@ -163,8 +157,8 @@ starter 项目的 `Program.cs` 默认负责：
 
 - 优先继承 `PluginBase`
 - 优先把 `Program.cs` 放在 starter / 启动项目
-- 优先使用 `context.AddPluginConventions<TPlugin, TConfig>()`
-- 只有 `AddPluginConventions` 未覆盖的能力，才下沉到扩展类或模块装配类
+- 优先使用 `context.RegisterPluginConfiguration<TConfig>()`
+- 特殊 DI 直接注册，避免和标记扫描重复
 - 把 `plugin.yaml` 作为插件项目中的插件级 YAML 根文件
 - 正式开发优先采用“插件项目 + starter 项目分离”
 - 所有实现代码都继续遵守 `$asgard-dotnet-11-csharp-15`
@@ -173,7 +167,7 @@ starter 项目的 `Program.cs` 默认负责：
 
 - ❌ 不要把 starter 项目的 `Program.cs` 默认说成“插件项目入口文件”
 - ❌ 不要默认把 `PluginWebAppDefaults.RunAsync<TPlugin>()` 放进插件主体项目
-- ❌ 不要在插件里重复手写 `[Repository]` / `[Service]` 能被 `AddPluginConventions` 扫描到的仓储和服务注册
+- ❌ 不要在插件里重复手写 `[Repository]` / `[Service]` 能被宿主扫描到的仓储和服务注册
 - ❌ 不要因为存在 Hub、脚本、任务或 Agent 相关实体，就默认拆出 `.Web` / `.Agent` 项目；结构边界交给 `$asgard-plugin-structure`
 - ❌ 不要把数据库结构同步误认为 `PluginSdk` 已经自动完成；除非框架已有专门约定，否则需要插件显式处理
 - ❌ 不要在本 skill 中自行决定目录结构，目录问题交给 `$asgard-plugin-structure`

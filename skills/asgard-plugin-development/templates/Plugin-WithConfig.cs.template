@@ -32,10 +32,8 @@ public sealed class {PluginClassName} : PluginBase
         IPluginServiceConfigurationContext context,
         CancellationToken cancellationToken)
     {
-        var pluginConfig = context.AddPluginConventions<{PluginClassName}, {PluginConfigClassName}>();
+        _ = context.RegisterPluginConfiguration<{PluginConfigClassName}>();
 
-        _ = pluginConfig;
-        _ = context.Services.Add{FeatureName}Module();
 
         context.Logger.LogInformation(
             "插件 {Name} 已完成配置绑定与服务注册。",

@@ -11,13 +11,15 @@ Asgard 框架的 AI 技能仓库。
 - 集中管理和版本控制技能定义文件
 - 方便在不同开发环境间同步技能配置
 
-## Asgard 8.2.2 开发基线
+## Asgard 9.0.0 开发基线
 
-从 8.2.0 或 8.2.1 升级时，将项目已引用的 Asgard 包统一到 `8.2.2`。如果应用还直接引用了 Serilog、Redis 或宿主的其他依赖，请按 [NuGet 升级指引](skills/asgard-dotnet-11-csharp-15/references/nuget.md) 核对版本，避免还原时降级。
+运行 `python -X utf8 scripts/validate_skills.py` 检查技能和链接。执行 `python -X utf8 scripts/verify_asgard9_templates.py <本地候选包目录>` 编译配置、入口、生命周期、服务与仓储模板。该脚本只检查编译，宿主装配和事务由框架的 `src/eng/verify-orders.ps1` 另行验证。
+
+本版对应 [Asgard 9.0.0](https://github.com/BenLampson/Asgard/tree/v9.0.0)。8.x 项目请使用 [8.2.2 版 Skills](https://github.com/BenLampson/Asgard.Skills/tree/v8.2.2)。升级时先读 [迁移与包核对](skills/asgard-dotnet-11-csharp-15/references/nuget.md)。业务接入从服务接口、模型和相邻测试开始，遇到注册冲突再看 [注册规则](skills/asgard-repository-service-registration/SKILL.md)。
 
 Asgard 开发统一使用 .NET 11 / C# 15。starter 和插件都以 `net11.0` 为目标；通过 `host.openApi` 开启 [OpenAPI + Scalar](skills/asgard-host-features/references/openapi-scalar.md)。编码入口是 `$asgard-dotnet-11-csharp-15`，更新技能后可重新运行下方安装脚本。旧应用见 [升级指引](skills/asgard-host-features/references/openapi-scalar.md#迁移到-asgard-8x)。
 
-Asgard 8.2 的宿主可为多个 JWT 签发方分别登记受众和身份租户。使用原有模板的项目可沿用配置。[多签发方配置与迁移](skills/asgard-host-features/references/jwt-trusted-issuers.md)
+Asgard 8.2 起，宿主可为多个 JWT 签发方分别登记受众和身份租户。使用原有模板的项目可沿用配置。[多签发方配置与迁移](skills/asgard-host-features/references/jwt-trusted-issuers.md)
 
 ## 技能结构
 
@@ -55,7 +57,7 @@ python -X utf8 scripts/validate_skills.py
 
 description 的仓库维护上限为 180 字符，触发条件和边界前置。这个上限是本仓库约定，不是平台限制。长示例保存在 references，入口写明读取场景；静态校验通过不代表自动触发率已经验证。
 
-业务统一使用 `AbsAsgardContext`。通过 `ctx.GetFeatures()` 检查规范入口。Redis 能力集中在 `ctx.Redis`，日志、强类型配置和数据库分别使用 `ctx.Log`、`ctx.Config` 与 `ctx.Database`。宿主有默认装配的工具，可选模块亦有非空关闭对象。见 [全部入口、默认状态和兼容属性](skills/asgard-context-usage/references/context-feature-matrix.md)。
+业务统一使用 `AbsAsgardContext`。通过 `ctx.GetFeatures()` 检查规范入口。Redis 能力集中在 `ctx.Redis`，日志、强类型配置和数据库分别使用 `ctx.Log`、`ctx.Config` 与 `ctx.Database`。宿主有默认装配的工具，可选模块亦有非空关闭对象。见 [全部入口、默认状态和旧属性迁移](skills/asgard-context-usage/references/context-feature-matrix.md)。
 
 在 Yggdrasil 中，主 YAML 的显式值优先于环境 YAML、进程环境变量和命令行参数。见 [配置优先级](skills/asgard-configuration/SKILL.md#配置加载优先级)。
 
