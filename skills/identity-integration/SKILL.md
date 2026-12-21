@@ -21,14 +21,9 @@ description: "使用 Heimdall 官方 C#/浏览器/Node SDK，或设计 Asgard OI
 
 新项目使用 Heimdall 时，优先按 [官方 SDK 用法](references/heimdall-sdk.md) 选择浏览器、C# 或 Node 入口，复用已封装的兑换、校验、刷新、撤销与只读目录能力。先核对实际包版本及发布状态；已有集成按任务范围迁移，不自动改造无关项目。
 
-## 什么时候使用
+## 验收
 
-- 设计或评审登录接入方案时
-- Web 前端要接 OIDC / OAuth 2.1 登录时
-- 需要判断 SPA 是否应该使用 Authorization Code + PKCE 时
-- 宿主要配置 `host.auth`、`JwtBearer`、OIDC discovery、JWKS 校验时
-- 需要对齐 IDP 应输出哪些标准 claim 才能完成 Asgard 登录集成时
-- 需要区分“认证集成”“身份模型”“授权 DSL”“密码哈希/加密”各自边界时
+沿 SPA、IDP、网关和 API 核对 PKCE、令牌验证与声明来源。验证登录、刷新、退出和拒绝路径，区分用户资料与授权依据。
 
 ## 先记住的职责边界
 

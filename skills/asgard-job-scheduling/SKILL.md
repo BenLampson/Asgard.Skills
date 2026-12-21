@@ -9,13 +9,9 @@ description: "配置或实现 Asgard 作业调度，包括 JobConfig、cron/simp
 
 用于配置和使用 Asgard 作业调度模块。基于 Quartz.NET 提供 cron 定时任务和简单间隔任务的调度能力，支持静态配置和动态注册两种方式。
 
-## 什么时候使用
+## 验收
 
-- **需要配置全局作业调度** - 在项目根目录 `app.yaml` 中配置 `job.enabled` 和作业列表
-- **插件需要自带作业** - 在 `plugin.yaml` 中配置插件自带作业，启动时自动注册
-- **需要动态注册作业** - 在插件初始化阶段通过 `IJobScheduler` 动态注册
-- **需要运行时操作作业** - 通过 `AbsAsgardContext.JobScheduler` 操作作业（暂停、恢复、删除、立即触发）
-- **需要实现自定义作业** - 实现 `IJob` 接口编写作业逻辑
+核对 `app.yaml` 的 `job.enabled` 与作业列表、`plugin.yaml` 自动注册或初始化时的 `IJobScheduler` 注册路径。验证 `IJob` 触发及 `AbsAsgardContext.JobScheduler` 对应操作。
 
 ## 配置约定
 

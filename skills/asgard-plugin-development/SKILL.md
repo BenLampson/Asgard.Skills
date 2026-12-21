@@ -36,20 +36,9 @@ Asgard 9.0 的业务插件引用 `Asgard.PluginSdk`。Starter 显式引用 `Asga
 
 - `$asgard-plugin-lifecycle`
 
-## 什么时候使用
+## 验收
 
-- 创建新的内建插件入口类
-- 使用 `PluginBase` 编写插件
-- 编写 starter / 启动项目中的 `Program.cs`
-- 在插件中使用 `RegisterPluginConfiguration<TConfig>`
-- 调整 `plugin.yaml` 的插件级配置
-- 解释插件加载、初始化、启动、停止逻辑
-
-以下场景不要用本 skill 作为结构权威：
-
-- 目录怎么搭
-- `DTO / VO / Entity` 应该放哪里
-- `Config / Controllers / Services / Domains` 的目录边界
+验证插件入口、`AddPluginConventions` 和 `plugin.yaml` 装配。启动编排见 `$asgard-host-project`，目录归属见 `$asgard-plugin-structure`。
 
 ## 先区分两个“入口”
 

@@ -9,9 +9,9 @@ description: "用 Heimdall C#/Node SDK 或现有协议集成微服务身份：Ba
 
 把 Heimdall 作为身份系统可靠地接入后端微服务。覆盖服务 Client、Token、只读目录、普通用户供给、主体失效、身份对账和正式交付，不承接下游业务域模型。
 
-## 先读什么
+## 按接入目标选择依据
 
-- 所有任务先读 `references/integration-guide.md`，确认当前已交付能力、待补能力和职责边界。
+- 能力边界或版本不明确时查阅 `references/integration-guide.md`，确认当前已交付能力、待补能力和职责边界。
 - 涉及 Client 创建、`client_credentials`、Secret 保存或轮换时，读 `references/client-credentials-lifecycle.md`。
 - C#/Node 获取服务 Token 或只读目录时，优先复用 [官方 SDK 用法](../identity-integration/references/heimdall-sdk.md)。C# 命名服务的 ClientId/Secret/Version 来自 `IHeimdallCredentialProvider`；Node 使用异步 credentialProvider，不平行复制兑换与目录 HTTP 客户端。
 - 涉及业务系统在自身页面创建 Heimdall 普通用户时，读 [用户供给契约](references/user-provisioning.md)，复用现有服务端 SDK 的独立客户端。该能力自 5.6.0 起发布，用户登录继续走现有 OIDC。

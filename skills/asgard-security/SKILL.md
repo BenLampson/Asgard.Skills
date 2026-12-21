@@ -9,13 +9,9 @@ description: "在 Asgard 中使用加密、密码哈希和密钥生成，处理 
 
 定义 Asgard 提供的安全核心能力：加密、密码哈希、密钥生成。这些能力都通过 `AbsAsgardContext` 统一访问，可通过各自的 `Status` 了解装配状态。
 
-## 什么时候使用
+## 验收
 
-- **需要加密敏感数据** - 使用 `IEncryptionService` 加密存储敏感配置
-- **需要存储用户密码** - 使用 `IPasswordHasher` 进行 BCrypt 哈希
-- **需要生成加密密钥** - 使用 `IKeyGenerator` 生成安全随机密钥
-- **需要校验密码** - 使用 BCrypt 验证哈希并检测是否需要升级
-- **需要通过 Context 获取安全能力** - 通过 `AbsAsgardContext` 属性获取
+按用途选择加密、密码哈希或随机密钥生成。验证能力状态和错误分支，密码校验时检查 BCrypt 哈希是否需要升级。
 
 ## 能力分类
 

@@ -36,17 +36,9 @@ starter 和插件统一使用 `net11.0` / C# 15，Asgard 包版本保持一致�
 
 使用项目模板时，在仓库的中央包配置中给 `Asgard.PluginSdk`、`Asgard.Yggdrasil.AspNetCore` 和 `Asgard.Analyzers` 指定同一版；未启用中央管理时在项目引用上指定版本。启动前通过 `ASGARD_ENCRYPTION_KEY`（16、24 或 32 字节）和 `ASGARD_ENCRYPTION_IV`（16 字节）注入 Base64 值。
 
-## 什么时候使用
+## 验收
 
-在以下场景必须优先使用本 skill：
-
-- 新建 Asgard 插件项目
-- 搭项目骨架
-- 设计插件项目与 starter 项目的分工
-- 决定 `GlobalUsings.cs`、`Program.cs`、`app.yaml`、`plugin.yaml` 放置位置
-- 决定 `Mapper`、`Models`、`Domains`、`Services` 的归属
-- 决定 `DTO / VO / Entity` 的分层与流转
-- 判断当前仓库属于单项目快速验证，还是双项目分离
+按现有单项目或分离结构核对入口、配置文件、模型与 Mapper 归属。验证依赖方向和实际启动。
 
 ## 推荐项目组织方式
 

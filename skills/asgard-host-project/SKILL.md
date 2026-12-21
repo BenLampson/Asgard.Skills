@@ -20,14 +20,9 @@ Asgard 8.0 的业务插件引用 `Asgard.PluginSdk`。Starter 显式引用 `Asga
 
 starter 和插件统一使用 `net11.0` / C# 15，Asgard 包版本保持一致。旧应用见 [迁移到 Asgard 8.x](../asgard-host-features/references/openapi-scalar.md#迁移到-asgard-8x)。
 
-## 什么时候使用
+## 验收
 
-- **创建新的 Asgard 宿主 / starter 项目** - 选择正确入口和启动路径
-- **重构现有宿主 `Program.cs`** - 整理结构和钩子顺序
-- **需要添加自定义中间件** - 在正确位置插入中间件配置
-- **需要注册内建插件** - 使用 `UseBuiltInPlugin` 约定
-- **需要理解宿主构建流程** - 按阶段理解构建顺序
-- **需要判断 starter 和插件项目的引用关系** - 明确谁引用谁、谁负责启动
+从实际入口启动，核对项目引用方向、`UseBuiltInPlugin` 注册、构建钩子和中间件顺序。
 
 ## 宿主 / starter 项目固定职责
 

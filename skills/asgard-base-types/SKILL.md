@@ -5,16 +5,7 @@ description: "查询 Asgard 基类的继承条件和字段语义：BaseControlle
 
 # Asgard 核心基类与基础模型
 
-## 作用
-
-本 skill 说明 Asgard 框架提供的核心基类和基础模型的用法。
-
-什么时候使用本 skill：
-- 需要实现控制器时，确定如何继承 `BaseController`
-- 需要实现插件时，确定如何继承 `PluginBase`
-- 需要使用统一 API 响应格式时
-- 需要获取框架公共能力时，确定如何使用 `AbsAsgardContext`
-- 不清楚某个基类有哪些核心字段时
+根据现有继承关系查表，核对字段语义和生命周期。
 
 ## 核心基类速查表
 

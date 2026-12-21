@@ -5,68 +5,19 @@ description: "复查 Asgard 后端改动，检查分层、统一响应、租户�
 
 # Asgard Backend Guard
 
-## 作用
+## 复查目标
 
-本 skill 用于在 Asgard 后端代码生成后、修改后、提交前做一次高优先级复查，目标不是重新设计业务，而是尽快识别：
-
-- 是否违反 Asgard 硬规则
-- 是否出现项目里已经反复踩过的坑
-- 是否存在“代码能跑，但以后一定出事”的高风险实现
-
-这个 skill 是审查型 skill，不负责替代 `$asgard-dotnet-11-csharp-15`、`$asgard-database`、`$asgard-api-development` 等开发规范；它负责在实现完成后做守门和兜底。
-
-## 什么时候必须使用
-
-出现以下任一情况时，优先启用本 skill 做复查：
-
-- 用户要求“review / 复查 / 检查一下 / 看看有没有坑”
-- 刚新增或修改了 `Controller / Service / Repository / Entity / DTO / VO`
-- 刚实现了 `Create / Update / Delete / Enable / Disable / Patch`
-- 代码里出现 `dto.ToEntity()`、`UpdateAsync(...)`、`GetByIdAsync(...)`
-- 代码涉及 `TenantId`、`CreateBy`、`CreateTime`、`Deleted`、`Version`
-- 代码涉及 `DeleteTime`、`DeleteBy`、`SoftDeleteAsync`、`RestoreAsync` 或删除行为迁移
-- 代码涉及统一响应壳、租户边界、仓储基类、实体基类
-- 代码新增或修改 Controller 路由、`[Route]`、`[HttpGet]` / `[HttpPost]` 等 HTTP 入口
-- 你准备生成或修改 Asgard 后端 CRUD 代码，但还不确定是否踩中了项目坑点
-
-如果既要“写代码”又要“复查代码”，先按对应开发 skill 完成实现，再用本 skill 复查。
-
-## 复查流程
-
-按下面顺序复查，避免只看表面：
-
-1. 先识别变更落在哪一层：`Controller -> Service -> Repository -> Entity`
-2. 再识别有没有触发 Asgard 硬规则：`/api` 路由前缀、统一响应、分层边界、租户边界、乐观锁、审计字段
-3. 再找已知高风险模式：DTO 重建实体更新、前端覆盖持久化字段、越层访问、漏掉包装等
-4. 最后判断问题级别：
-   - 会直接导致错误、异常、并发失败、数据污染：按高优先级指出
-   - 目前可运行但后续极易踩坑：按中优先级指出
-   - 只是风格或建议：放在次级说明，不要盖过真正风险
+沿受影响的 Controller、Service、Repository 和 Entity 路径核实行为。优先报告数据覆盖、并发失败、越权和响应契约破坏，区分可复现错误、维护风险与风格建议。专项判断可用 [复查清单](references/review-checklist.md)。
 
 ## 核心检查项
 
-### 1. 文件结构硬规则检查
+### 1. 文件结构
 
-这是来自 `$asgard-dotnet-11-csharp-15` 的硬约束，review 时不能漏掉。
-
-复查结论必须遵守以下规则：
-
-- 一个 `.cs` 文件中禁止放置多个类；默认要求一个文件只承载一个类
-- 如果同一文件里同时出现多个业务类型、实体、服务、控制器、仓储、DTO、VO，默认按问题报告
-- 如果用户没有明确要求偏离该规则，就不要以“只是代码风格”为由忽略
-- 当无法快速判断某个文件结构是否合规时，按“需要根据 `$asgard-dotnet-11-csharp-15` skill 继续核查文件结构硬规则”处理，而不是直接放过
-
-必须重点检查以下模式：
-
-- 一个 `.cs` 文件里声明多个 `class`
-- 为了省文件数，把主类型和辅助业务类型长期放在同一个 `.cs` 文件
-- 新增代码把原本单类文件扩展成“控制器 + DTO”或“服务 + 内部实现类”等组合
+按 `$asgard-dotnet-11-csharp-15` 和目标分析器检查每个 .cs 文件的顶层类型，特别是 Controller 与 DTO、服务与业务实现混放。无法核实的规则列为待验证。
 
 ### 2. 乐观锁更新检查
 
-这是 Asgard 当前最重要的复查项，必须优先检查。
-
-只要满足以下任一条件，就必须把实体按乐观锁实体处理：
+以下实体按乐观锁更新检查：
 
 - 实体继承 `AbsAsgardBaseEntity`
 - 实体继承 `AbsAsgardTenantEntity`
@@ -85,23 +36,7 @@ description: "复查 Asgard 后端改动，检查分层、统一响应、租户�
 - 如果实体有 `Update(...)`、`Enable()`、`Disable()` 等行为方法，优先调用实体方法
 - 如果实体没有行为方法，再显式逐字段赋值，并在约定需要时调用 `MarkAsUpdated()`
 
-必须重点警惕以下签名：
-
-```csharp
-Task UpdateAsync(string id, XxxDto dto, ...)
-```
-
-只要看到这种签名，就主动检查是否存在“DTO 重建实体后直接更新”的错误路径。
-
-反模式：
-
-```csharp
-var entity = dto.ToEntity();
-entity.Id = id;
-await repository.UpdateAsync(entity);
-```
-
-推荐模式：
+沿 `UpdateAsync(string id, XxxDto dto, ...)` 追踪实体来源，确认未用 DTO 重建对象直接更新。示例：
 
 ```csharp
 var entity = await repository.GetByIdAsync(id)
@@ -140,14 +75,9 @@ await repository.UpdateAsync(entity);
 - `SoftDeleteAsync` / `RestoreAsync` 属于乐观锁更新，必须基于数据库已查询出的当前实体执行
 - 实体切换到软删除审计基类时，必须同步检查目标表是否已有可空的 `delete_time`、`delete_by`
 
-## 输出要求
+## 评审交付
 
-当本 skill 用于 review 时：
-
-- 先给“问题清单”，不要先写长篇总结
-- 优先报告 bug、风险、行为回归、缺失校验、缺失测试
-- 每条问题都尽量指出具体文件、方法、模式或触发原因
-- 如果没有发现问题，要明确写“未发现明确问题”，并补一句剩余风险或未验证项
+按影响报告能定位到代码的缺陷、触发条件和后果，区分已复现行为与待验证风险。无明确发现时说明检查范围与证据缺口。修复任务用原触发条件复验。
 
 ## 参考导航
 

@@ -18,15 +18,9 @@ description: "定义或排查 Asgard AbsAsgardUserInfo、标准 claims、身份�
 - 授权表达式里的 `role`、`permission`、`scope`、`userMetadata`、`tenantMetadata` 到底从哪里来
 - JWT 里的 `token_type` 到底如何进入授权层
 
-## 什么时候使用
+## 验收
 
-- 需要定义或调整 Asgard 标准 claim 契约时
-- 需要定义“当前用户信息”模型时
-- 要从 `AbsAsgardContext.IdentityContext` 读取当前用户信息时
-- 编写授权、租户隔离、权限判断逻辑时
-- 编写需要模拟登录态的测试时
-
-如果问题重点是“前端 Web 如何登录”“为什么 Web 要走 PKCE”“IDP、前端、Asgard API 之间怎么接”，优先切到 `$identity-integration`；本 skill 主要负责 claim 契约和身份模型本身。
+从 `AbsAsgardContext.IdentityContext` 读取身份。用与生产同构的 claims 验证快照与租户隔离。Web 登录和 PKCE 见 `$identity-integration`。
 
 ## 先记住的硬约束
 

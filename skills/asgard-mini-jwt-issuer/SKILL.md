@@ -51,20 +51,7 @@ var token = issuer.Issue(new AsgardJwtSubject
 /scm/.well-known/jwks.json
 ```
 
-业务方不要手写 discovery/JWKS，不要自己拼 `jwks_uri`，不要新增 mini issuer 包外的一层复杂胶水。
-
-## mini 的第一原则
-
-mini issuer 的价值是快捷、少写、少懂、少配置。实现时优先选择最朴素的形态：
-
-- 直接调用 `AddAsgardHeimdallJwtSigning(...)`
-- 直接调用 `app.MapAsgardHeimdallJwtSigningDiscovery()`
-- 登录接口只做业务校验，然后注入 `IAsgardJwtIssuer` 调 `Issue(...)`
-- 固定小项目里的项目事实，例如 `TenantId = "scm"`、`Audience = "scm-api"`、`Roles = ["scm-user"]`
-- 业务系统有路径前缀时只配置 `DiscoveryPathPrefix = "/scm"`，不要自己手写 discovery/JWKS
-- 只配置环境会变的东西，例如正式 issuer 域名、RSA 私钥、公钥、token 有效期
-
-不要把“未来可能变化”提前做成配置。对小项目来说，固定事实 hardcode 比到处配置更清楚，也更符合 mini 的目的。看到复杂抽象时，优先把代码收回到上面的最快接入形态。
+由包提供 discovery/JWKS 和 `jwks_uri`。业务登录校验成功后注入 `IAsgardJwtIssuer` 签发。示例中的租户、受众和角色只代表该项目的固定事实，按实际授权赋值。环境相关的 issuer 地址、密钥和有效期通过配置提供。
 
 ## 先记住边界
 

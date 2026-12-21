@@ -5,25 +5,9 @@ description: "编写或排查 AsgardAuth 授权特性、DSL、角色、权限、
 
 # Asgard Auth Authorization
 
-## 作用
+## 验收
 
-本 skill 专门说明 Asgard 的授权声明层，也就是 `AsgardAuth*` 特性与 `AsgardAuthMatch(...)` DSL。
-
-它解决的问题包括：
-
-- `AsgardAuth*` 到底支持哪些字段
-- 角色 / 权限 / scope / metadata 应该怎么写
-- JWT 里的 `token_type` 能不能直接参与授权
-- 什么场景该用声明式授权，什么场景必须在业务层继续做资源边界校验
-- 扩展 DSL 字段时应该改哪些源码点和测试点
-
-## 什么时候使用
-
-- 新增或修改 `[AsgardAuth*]` 授权声明时
-- 编写 `AsgardAuthMatch("...")` 表达式时
-- 需要按 `token_type`、角色、权限或 metadata 限制接口访问时
-- 排查“JWT 明明有 claim，但 AsgardAuth 匹配不到”这类问题时
-- 扩展 AsgardAuth DSL 支持新字段时
+用真实 claim 结构验证 `AsgardAuthMatch` 的允许与拒绝分支，覆盖缺失字段。资源归属由业务层校验。扩展 DSL 时同步解析、匹配和测试。
 
 ## 先记住的硬约束
 

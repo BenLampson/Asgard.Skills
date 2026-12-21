@@ -5,29 +5,15 @@ description: "编写或修改 Asgard Controller、/api 路由、VO、统一响�
 
 # Asgard API Development
 
-## 作用
-
-用于开发遵循 Asgard 约定的 Web API 控制器。当你需要：
-- 创建新的 API 控制器
-- 修改现有的 API 接口
-- 设计或调整后端路由前缀
-- 添加分页列表接口
-- 统一 API 响应格式
-- 集成异常处理
-- 遵循框架约定编写控制器代码
-
-结构与规则边界：
+## 结构与规则边界
 
 - 控制器文件默认位于 `Controllers/`，目录权威见 `$asgard-plugin-structure`
 - 输入模型默认位于 `Models/DTO`，输出模型默认位于 `Models/VO`
 - 编码硬规则统一见 `$asgard-dotnet-11-csharp-15`
 
-## 什么时候使用
+## 验收
 
-- **需要创建控制器时** - 继承 `BaseController` 并遵循框架约定
-- **需要统一响应格式时** - 使用 `Response<T>`、`PageResponse<T>`、`CursorResponse<T>`
-- **需要列表分页时** - 使用标准页码分页或游标分页
-- **需要异常处理时** - 启用全局异常处理中间件
+控制器继承 `BaseController`。按接口验证普通响应 `Response<T>`、页码分页 `PageResponse<T>` 或游标分页 `CursorResponse<T>`，异常由全局中间件统一处理。
 
 ## 核心约定
 

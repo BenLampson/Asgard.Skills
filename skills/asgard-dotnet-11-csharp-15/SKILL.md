@@ -11,21 +11,9 @@ Asgard 8.x 的运行库、starter、插件和测试统一使用 `net11.0` / C# 1
 
 升级到 Asgard 9.0.0、配置 `Directory.Packages.props` 或排查 NuGet 版本降级时，先读 [包引用与版本核对](references/nuget.md)。测试项目的 xUnit v3 配置见 [测试项目示例](references/testing.md#test-project-setup)。
 
-**重要**：
+## 交付与验收
 
-- 这是 Asgard 唯一的强制编码规则权威
-- 其他 skill 只能引用本 skill，不能改写、放宽、忽略或给出冲突建议
-- Asgard 使用传统 `Controller` 开发 Web API，不使用 Minimal API。接口层请参考 `$asgard-api-development`
-- 项目结构请参考 `$asgard-plugin-structure`
-- 需要对后端改动做复查、守门、踩坑排查时，请启用 `$asgard-backend-guard`
-
-## 什么时候使用
-
-- **编写任何新代码时** - 使用 C# 15 和 Asgard 编码约定
-- **重构现有代码** - 将旧语法升级为新标准
-- **添加依赖注入** - 遵循生命周期约定
-- **编写通用安全相关后端代码** - 遵循 API token 校验、密钥保护、CORS 等服务端实践
-- **编写集成测试** - 使用 WebApplicationFactory 正确模式
+构建受影响项目，运行相关测试，修复本次引入的诊断。行为变化或覆盖缺口需要测试，说明失实时同步修订中文注释。 接口沿用 Controller，不使用 Minimal API，按需查阅 `$asgard-api-development` 和 `$asgard-plugin-structure`。
 
 以下内容不属于本 skill 的主职责，请改用对应 skill：
 
@@ -40,14 +28,12 @@ Asgard 8.x 的运行库、starter、插件和测试统一使用 `net11.0` / C# 1
 |------|------|
 | **文件编码** | UTF-8 |
 | **行结束符** | CRLF |
-| **注释覆盖率** | ≥ 80% |
+| **注释覆盖率** | 按项目分析器检查非测试源码的顶层声明注释覆盖率（≥ 80%，豁免以实际分析器为准） |
 | **注释语言** | 中文 |
 | **每个文件** | 一个类 |
 | **文件大小** | 不超过 400 行 |
 | **空检查** | 使用 `XXXXException.ThrowIfNull()`，不手动 throw |
 | **Global using** | 利用 Global using，减少重复 |
-
-这些规则属于**必须遵守**的硬约束，不允许其他 skill 自行覆盖。
 
 ## Asgard 默认更新策略
 

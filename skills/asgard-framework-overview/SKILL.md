@@ -5,13 +5,11 @@ description: "为跨模块或入口不明确的 Asgard 框架任务选择专项 
 
 # Asgard Framework Overview
 
-## 先做路由判断
+## 定位目标模块
 
-- 先读取本 skill 的 `references/framework-architecture.md`；需要核对实现时，优先读取本 skill `references/` 中与目标版本匹配的源码拷贝；历史快照不匹配时以可用的目标源码为准。
-- 先判断用户问题属于哪个模块，再决定是否继续读取专项 skill 或源码。
-- 先区分“插件入口类”和“启动入口 Program.cs”。
-- 先判断当前仓库是单项目快速验证，还是“插件实现 + starter 启动器”双项目分离。
-- 先记住推荐入口：`YggdrasilHost.CreateBuilder(...)`、`PluginWebAppDefaults.RunAsync<TPlugin>()`、`UseBuiltInPlugin<TPlugin>()`、`BaseController`、`AbsAsgardContext`。
+交付能对应到目标版本的模块、入口和验证路径。区分插件入口类与 Program.cs，核对 starter 是否独立。跨模块时查阅 `references/framework-architecture.md`，实现以目标版本源码为准，快照仅用于匹配的版本。
+
+- 常用入口有 `YggdrasilHost.CreateBuilder(...)`、`PluginWebAppDefaults.RunAsync<TPlugin>()`、`UseBuiltInPlugin<TPlugin>()`、`BaseController` 和 `AbsAsgardContext`。
 - 如果走 Yggdrasil 默认链路，通常不需要手写 `UseAuthorization()`；只有完全自定义或旁路默认链路时，才需要显式补齐认证授权中间件。
 
 ## 开发基线
@@ -24,20 +22,7 @@ description: "为跨模块或入口不明确的 Asgard 框架任务选择专项 
 
 ## 推荐项目组织方式
 
-Asgard 当前更推荐：
-
-- 插件主体项目负责插件实现
-- starter / host 项目负责启动与调试承载
-- 正式开发优先采用双项目分离
-- 插件主体内部优先顶层按 Asgard 标准层组织，复杂业务再在层内按模块分子目录
-
-补充判断：
-
-- 单项目结构适合快速验证
-- 不要把快速验证示例当成唯一标准结构
-- 不要默认把启动入口 `Program.cs` 放进插件主体项目
-- 当仓库已经采用分离结构时，应优先尊重现有结构
-- 不要默认把业务模块作为第一层目录后再重复 `Models / Domains / Services` 作为正式推荐结构
+默认由 Asgard 宿主加载内建插件，starter / host 承载启动和调试。快速验证可用单项目，保留已有分离结构。插件按 `Controllers / Mapper / Models / Domains / Services / Infrastructure` 分层，业务模块在层内分组。控制器薄，服务显式，仓储负责数据访问。
 
 ## 能力矩阵（谁负责什么）
 
@@ -75,22 +60,11 @@ Asgard 当前更推荐：
 - Heimdall MCP 管理能力：使用 `$heimdall-mcp-management`。
 - .NET 单元测试与 xUnit v3：使用 `$dotnet-unit-testing`。
 
-## 保持全局共识
+## 核对实现
 
-- 优先推荐“内建插件 + Asgard 宿主”路径，不要默认从零拼一套 ASP.NET Core 架构。
-- 优先推荐“插件主体项目 + starter 项目分离”，不要默认宣传单项目承载全部职责。
-- 优先让插件主体顶层保持 `Controllers / Mapper / Models / Domains / Services / Infrastructure` 等标准层；多业务模块放到这些标准层内部继续分组。
-- 优先把框架能力从 `AbsAsgardContext` 获取；确实需要更底层控制时再注入具体接口。
-- 优先沿用 starter / host 加载 `app.yaml`，插件主体维护 `plugin.yaml`。
-- 优先让控制器薄、服务显式、仓储只做数据访问、插件承载模块边界。
-- 生成代码时保持与 `$asgard-dotnet-11-csharp-15` 一致的仓库级规则。
+优先从 `AbsAsgardContext` 获取能力，需要底层控制时再注入具体接口。代码遵循 `$asgard-dotnet-11-csharp-15`。核实实际装配状态。
 
-## 不要这样做
-
-- 不要在总览 skill 里塞入所有模块细节；遇到具体功能时切到对应专项 skill。
-- 不要绕过现有文档与源码入口去发明新抽象。
 - 不要假设所有模块都已启用；通过 `Status` 判断装配；未配置的能力也会返回可读取配置和最近异常的对象。
-- 不要把“快速验证示例”表述成唯一推荐结构。
 
 ## 源码锚点
 

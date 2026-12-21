@@ -7,6 +7,8 @@ description: "使用 Asgard 9.0 的 AbsAsgardContext 查看完整能力及缺省
 
 在业务服务构造函数注入 `AbsAsgardContext`。控制器使用 `BaseController.AsgardContext`，插件及后台任务在各自 DI 作用域中解析。Context 的生命周期是 Scoped。需要独立处理多项工作的单例应为每次处理创建作用域。
 
+验证可选模块未装配时的降级行为，后台任务使用租户作用域并核实租户不会串用。
+
 ## 能力入口
 
 查看宿主默认装配、独立容器、子模块或旧版用法时，读 [完整状态与迁移表](references/context-feature-matrix.md)。`ctx.GetFeatures()` 枚举当前容器里的 14 个规范根入口。每个条目都能读取 `Status`、`Configuration` 和 `LastError`。

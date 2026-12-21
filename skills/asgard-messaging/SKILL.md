@@ -9,13 +9,9 @@ description: "配置或使用 Asgard RabbitMQ 消息发布、订阅、重试、�
 
 用于配置和使用 Asgard 消息队列模块。当前消息模块统一基于 RabbitMQ，提供统一的发布订阅抽象，并支持重试、延迟消息、死信队列、消息追踪等能力。
 
-## 什么时候使用
+## 验收
 
-- **需要启用消息队列** - 在项目根目录 `app.yaml` 中配置 `messaging.enabled` 与 `messaging.rabbitmq.*`
-- **需要发布消息** - 通过 `AbsAsgardContext.MessageQueue` 发布消息到指定主题
-- **需要订阅消息** - 实现消费者处理传入消息
-- **需要动态操作消息队列** - 在运行时通过接口发布、订阅与取消订阅
-- **需要理解配置项** - 解释 RabbitMQ、追踪、重试、延迟消息与死信配置
+核对 `app.yaml` 的 `messaging.enabled` 和 `messaging.rabbitmq.*`。按改动验证 `AbsAsgardContext.MessageQueue` 发布、消费确认、取消订阅及失败重试和死信路径。
 
 ## 配置约定
 

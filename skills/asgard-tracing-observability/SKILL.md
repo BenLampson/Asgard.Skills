@@ -31,17 +31,9 @@ logger.LogWarning("订单 {OrderId} 等待确认", orderId);
 - 可通过 `Trace.*` 将 Trace 持久化到 `asgard_trace`；需要落库请求数据时，由应用的采集回调筛选和脱敏，供故障复现
 - 可通过框架内置只读查询服务查询 `asgard_trace` 与 `asgard_logs`，但具体 Controller、权限、VO 暴露边界由插件或业务系统自行实现
 
-## 什么时候使用
+## 验收
 
-- **需要排查“框架到底走了哪条链路”时**
-- **需要从运行日志反推出单元测试入参时**
-- **需要在 Controller / Service / Repository 中追加业务备注时**
-- **需要开启或解释 `Trace.Enabled` / `Trace.CaptureAllRequest` 独立持久化时**
-- **需要给插件或业务系统提供 Trace / 数据库日志查询接口时**
-- **需要通过 `AsgardContext.Trace.Query` 或 `AsgardContext.Log.Query` 查询历史记录时**
-- **需要为异常或 5xx 请求保存可复现现场，供 AI 调试时**
-- **需要判断该用中间件追踪、Context 备注还是仓储自动步骤时**
-- **需要解释 `AsyncLocal<T>` 在 Asgard 中如何承载请求追踪时**
+用同一 `TraceId` 对照请求、业务备注与数据库日志。按配置验证异常或 5xx 记录、脱敏、持久化及查询，复现时使用脱敏输入。
 
 ## 核心结论
 

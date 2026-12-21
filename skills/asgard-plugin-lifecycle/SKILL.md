@@ -14,13 +14,9 @@ description: "实现或排查 Asgard 宿主钩子、插件生命周期、状态�
 - 文件放置与项目结构见 `$asgard-plugin-structure`
 - 代码实现必须继续遵守 `$asgard-dotnet-11-csharp-15`
 
-## 什么时候使用
+## 验收
 
-- **理解启动顺序** - 确定代码应该放在哪个阶段
-- **解决 ServiceProvider 不可用问题** - 弄清楚为什么 `GetService` 抛出异常
-- **重构插件代码** - 把代码移动到正确阶段
-- **理解宿主钩子** - 理解 `BeforeConfigurationLoad`、`AfterConfigurationLoad` 等钩子何时执行
-- **状态转换问题** - 理解 `PluginState` 各个值的含义
+沿宿主钩子和 `PluginState` 转换核对服务可用时点，验证正常启动、失败清理与停止顺序。
 
 ## 宿主构建阶段顺序
 
